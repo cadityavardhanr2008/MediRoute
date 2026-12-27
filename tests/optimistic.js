@@ -1,0 +1,20 @@
+'use strict';
+// Instant updates: applied first, undone when the server refuses, and never overwritten by an older poll.
+const fs=require('fs'),assert=require('assert');
+const store=new Map([['mediroute.session.token','t']]);
+global.window={sessionStorage:{getItem:k=>store.get(k),setItem(){},removeItem(){}},setTimeout,clearTimeout,console};
+let mode='ok',release;
+global.fetch=async(u)=>{ if(u.endsWith('/snapshot')){await new Promise(r=>release=r);} return {ok:mode==='ok',status:409,json:async()=>mode==='ok'?{role:'crew'}:{error:'refused'}} };
+eval(fs.readFileSync(require('path').join(__dirname, '..', 'shared-sync.js'),'utf8'));
+(async()=>{const S=window.MediRouteSync,log=[];let polls=0;
+ assert.equal(S.contactLink('+91 90000-00001'),'<a href="tel:+919000000001">+91 90000-00001</a>');
+ assert.equal(S.contactLink('a@b.test'),'<a href="mailto:a@b.test">a@b.test</a>');
+ assert.equal(S.contactLink('<b>"x"@y.z'),'<a href="mailto:&#60;b&#62;&#34;x&#34;@y.z">&#60;b&#62;&#34;x&#34;@y.z</a>');
+ assert.equal(S.contactLink('Not provided'),'Not provided');
+ for(const [s,on] of [['searching',1],['assigned',2],['pickedup',2],['enroute',2],['arrived',3],['completed',3]])assert.equal(S.tripLine(s).match(/stop-. on /g).length,on,'trip line stops lit for '+s);
+ assert.equal(S.tripLine('cancelled'),'');assert.match(S.tripLine('enroute'),/stop-a on now/);
+ S.startPolling(()=>polls++,700);await 0;
+ await S.optimistic(()=>log.push('apply'),()=>{log.push('send');return S.updateCrewStatus('break')},()=>log.push('undo'));
+ release();await new Promise(r=>setTimeout(r,50));assert.deepEqual(log,['apply','send']);assert.equal(polls,0,'stale poll dropped');
+ mode='bad';await assert.rejects(S.optimistic(()=>log.push('apply'),()=>S.updateCrewStatus('x'),()=>log.push('undo')),/refused/);assert.equal(log.at(-1),'undo');
+ S.stopPolling();console.log('PASS: instant updates roll back and ignore stale polls');process.exit()})();
