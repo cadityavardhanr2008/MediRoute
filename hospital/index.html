@@ -1,0 +1,690 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#176b87">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="description" content="For hospitals: keep beds, equipment and blood stock up to date, answer ambulance referrals and confirm patient handovers.">
+  <title>Hospital Portal | MediRoute</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/gateway.css">
+</head>
+<body>
+  <header class="topbar door-bar"><a class="door-brand" href="/" aria-label="MediRoute home"><img src="/logo.svg" alt="" width="40" height="40"><span>MediRoute<small>Hospital Portal</small></span></a><a class="door-back" href="/">All portals</a></header>
+
+  <main class="container">
+    <section id="homeView" class="view door">
+  <section class="door-copy">
+    <div class="route-strip" aria-hidden="true"><b class="stop-p">P</b><b class="stop-a">A</b><b class="stop-h on">H</b></div>
+    <span class="eyebrow">For hospitals</span>
+    <h1>See the ambulance before it arrives</h1>
+    <p>Show ambulance crews which beds, staff, equipment and blood you have right now.</p>
+    <ul class="door-points"><li>Say which beds are free</li><li>Accept or decline ambulance referrals</li><li>See who is coming and when</li></ul>
+  </section>
+      <div class="door-card">
+        <h2>Hospital access</h2>
+        <p>New here, or already registered?</p>
+        <button class="btn btn-primary full" id="goRegister" type="button">Register a Hospital</button>
+        <button class="btn btn-outline full" id="goLogin" type="button">Sign in</button>
+      </div>
+    </section>
+
+    <section id="registerView" class="view hidden">
+      <button class="back-link" data-home type="button">← Back to home</button>
+      <div class="page-heading">
+        <span class="eyebrow">New hospital</span>
+        <h1>Register your hospital</h1>
+        <p>Set up your account, mark the entrance on the map and list what you have.</p>
+      </div>
+
+      <form id="registerForm">
+        <div class="form-section">
+          <div class="section-title">
+            <span>01</span>
+            <div><h2>Basic hospital details</h2><p>Contact and location information</p></div>
+          </div>
+          <div class="form-grid">
+            <label class="wide">Hospital name *
+              <input name="hospitalName" required>
+            </label>
+            <label>Registration / license number
+              <input name="license">
+            </label>
+            <label>Contact person's name *
+              <input name="contactName" required>
+            </label>
+            <label>Designation
+              <input name="designation" placeholder="e.g. Hospital Administrator">
+            </label>
+            <label>Phone number *
+              <input name="phone" type="tel" required pattern="[0-9+\-\s]{8,16}">
+            </label>
+            <label>Email address *
+              <input name="email" type="email" required>
+            </label>
+            <label class="wide">Street address *
+              <input name="address" required placeholder="Building, street, area">
+            </label>
+            <label>City / town *<input name="city" required></label>
+            <label>District *<input name="district" required></label>
+            <label>State *<input name="state" required></label>
+            <label>PIN code *<input name="pin" required inputmode="numeric" pattern="[0-9]{5,10}"></label>
+            <div class="wide hospital-map-picker">
+              <div class="map-picker-heading"><strong>Pinpoint hospital location</strong><span>Search for the address, use this device's location, or drag the marker.</span></div>
+              <div class="map-search-row"><input type="text" id="registerMapSearch" aria-label="Search the map for your hospital" placeholder="Search address, area or landmark"><button type="button" class="btn btn-outline" id="registerMapSearchBtn">Find on map</button><button type="button" class="btn btn-outline" id="registerUseLocation">Use my location</button></div>
+              <div id="registerHospitalMap" class="hospital-location-map"></div>
+              <small id="registerMapStatus" class="map-status">Select the hospital entrance or building on the map.</small>
+              <input type="hidden" name="latitude" id="registerLatitude"><input type="hidden" name="longitude" id="registerLongitude"><input type="hidden" name="locationSource" id="registerLocationSource" value="map-pin">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title">
+            <span>02</span>
+            <div><h2>Specialties and doctors</h2><p>Select specialties and enter staffing information</p></div>
+          </div>
+          <div class="specialty-list">
+            <label class="check-option"><input type="checkbox" name="specialties" value="Cardiology"> Cardiology</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Neurology"> Neurology</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Orthopedics"> Orthopedics</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Pediatrics"> Pediatrics</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="General Medicine"> General Medicine</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Trauma Care"> Trauma Care</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Surgery"> Surgery</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Maternity"> Maternity</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Other"> Other</label>
+          </div>
+          <label class="top-gap">Doctor details (optional)
+            <textarea name="doctorDetails" rows="3" placeholder="Example: Dr. Rao — Cardiologist — Available; Dr. Kumar — Surgeon — On duty"></textarea>
+          </label>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title">
+            <span>03</span>
+            <div><h2>Bed availability</h2><p>Current capacity and available beds</p></div>
+          </div>
+          <div class="form-grid four-grid">
+            <label>Total beds *<input name="totalBeds" type="number" min="0" value="0" required></label>
+            <label>Available beds *<input name="availableBeds" type="number" min="0" value="0" required></label>
+            <label>Occupied beds<input name="occupiedBeds" type="number" min="0" value="0"></label>
+            <label>Reserved beds<input name="reservedBeds" type="number" min="0" value="0"></label>
+            <label>ICU beds total<input name="icuBeds" type="number" min="0" value="0"></label>
+            <label>ICU beds available<input name="availableIcuBeds" type="number" min="0" value="0"></label>
+            <label>Emergency beds total<input name="emergencyBeds" type="number" min="0" value="0"></label>
+            <label>Emergency beds available<input name="availableEmergencyBeds" type="number" min="0" value="0"></label>
+            <label>Trauma beds total<input name="traumaBeds" type="number" min="0" value="0"></label>
+            <label>Trauma beds available<input name="availableTraumaBeds" type="number" min="0" value="0"></label>
+            <label>Isolation beds total<input name="isolationBeds" type="number" min="0" value="0"></label>
+            <label>Isolation beds available<input name="availableIsolationBeds" type="number" min="0" value="0"></label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title">
+            <span>04</span>
+            <div><h2>Medical equipment</h2><p>Tick each item, then say how many and whether they work</p></div>
+          </div>
+          <div class="specialty-list">
+            <label class="check-option"><input type="checkbox" name="equipment" value="Ventilators"> Ventilators</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Defibrillators"> Defibrillators</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Oxygen Units"> Oxygen units</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="ECG Machines"> ECG machines</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Patient Monitors"> Patient monitors</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="X-ray Machines"> X-ray machines</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="CT Scanners"> CT scanners</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="MRI Scanners"> MRI scanners</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Operation Theatres"> Operation theatres</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Patient Transport Equipment"> Patient transport equipment</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Suction Machines"> Suction machines</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Infusion Pumps"> Infusion pumps</label>
+          </div>
+                    <p class="resource-helper">Tick what you have. Boxes for the number and working status open under each one.</p>
+          <div class="resource-config-list" data-resource-list="equipment" aria-live="polite">
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="Ventilators" hidden>
+              <label>Ventilator units<input name="equipmentQty_Ventilators" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Ventilators"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="Defibrillators" hidden>
+              <label>Defibrillator units<input name="equipmentQty_Defibrillators" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Defibrillators"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="Oxygen Units" hidden>
+              <label>Oxygen units<input name="equipmentQty_Oxygen Units" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Oxygen Units"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="ECG Machines" hidden>
+              <label>ECG machine units<input name="equipmentQty_ECG Machines" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_ECG Machines"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="Patient Monitors" hidden>
+              <label>Patient monitor units<input name="equipmentQty_Patient Monitors" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Patient Monitors"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="X-ray Machines" hidden>
+              <label>X-ray machine units<input name="equipmentQty_X-ray Machines" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_X-ray Machines"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="CT Scanners" hidden>
+              <label>CT scanner units<input name="equipmentQty_CT Scanners" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_CT Scanners"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="MRI Scanners" hidden>
+              <label>MRI scanner units<input name="equipmentQty_MRI Scanners" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_MRI Scanners"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="Operation Theatres" hidden>
+              <label>Operation theatre units<input name="equipmentQty_Operation Theatres" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Operation Theatres"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="Patient Transport Equipment" hidden>
+              <label>Patient transport equipment units<input name="equipmentQty_Patient Transport Equipment" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Patient Transport Equipment"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="Suction Machines" hidden>
+              <label>Suction machine units<input name="equipmentQty_Suction Machines" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Suction Machines"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config hidden" data-resource-field="equipment" data-resource-name="Infusion Pumps" hidden>
+              <label>Infusion pump units<input name="equipmentQty_Infusion Pumps" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Infusion Pumps"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+          </div>
+          <label class="top-gap">Other equipment and notes
+            <textarea name="otherEquipment" rows="2" placeholder="Mention additional equipment"></textarea>
+          </label>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title">
+            <span>05</span>
+            <div><h2>Blood group availability</h2><p>Select each blood group currently in stock and enter its available units</p></div>
+          </div>
+          <div class="specialty-list blood-group-list">
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="A+"> A+</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="A-"> A−</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="B+"> B+</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="B-"> B−</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="AB+"> AB+</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="AB-"> AB−</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="O+"> O+</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="O-"> O−</label>
+          </div>
+          <p class="resource-helper">Tick the groups you have. A box for the units opens under each one.</p>
+          <div class="resource-config-list blood-config-list" data-resource-list="bloodGroups" aria-live="polite">
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="A+" hidden><label>A+ blood units available<input name="bloodUnits_A+" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="A-" hidden><label>A- blood units available<input name="bloodUnits_A-" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="B+" hidden><label>B+ blood units available<input name="bloodUnits_B+" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="B-" hidden><label>B- blood units available<input name="bloodUnits_B-" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="AB+" hidden><label>AB+ blood units available<input name="bloodUnits_AB+" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="AB-" hidden><label>AB- blood units available<input name="bloodUnits_AB-" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="O+" hidden><label>O+ blood units available<input name="bloodUnits_O+" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="O-" hidden><label>O- blood units available<input name="bloodUnits_O-" type="number" min="1" step="1" inputmode="numeric"></label></div>
+          </div>
+          <label class="top-gap">Other / rare blood groups (optional)
+            <input name="rareBloodGroups" type="text" placeholder="e.g. Bombay (Oh), Rh-null, or another rare group">
+          </label>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title">
+            <span>06</span>
+            <div><h2>Emergency services</h2><p>Emergency contact and available services</p></div>
+          </div>
+          <div class="specialty-list">
+            <label class="check-option"><input type="checkbox" name="services" value="Emergency Department"> Emergency department</label>
+            <label class="check-option"><input type="checkbox" name="services" value="Trauma Care"> Trauma care</label>
+            <label class="check-option"><input type="checkbox" name="services" value="Emergency Surgery"> Emergency surgery</label>
+            <label class="check-option"><input type="checkbox" name="services" value="Burns Care"> Burns care</label>
+            <label class="check-option"><input type="checkbox" name="services" value="Laboratory"> Laboratory</label>
+            <label class="check-option"><input type="checkbox" name="services" value="24/7 Emergency"> 24/7 emergency</label>
+          </div>
+          <div class="form-grid">
+            <label>Emergency contact number
+              <input name="emergencyPhone" type="tel">
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title">
+            <span>07</span>
+            <div><h2>Create login account</h2><p>You will sign in with these</p></div>
+          </div>
+          <div class="form-grid">
+            <label>Email / username *
+              <input name="username" required autocomplete="username">
+            </label>
+            <label>Password *
+              <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+            </label>
+            <label class="wide">Confirm password *
+              <input name="confirmPassword" type="password" required minlength="8" autocomplete="new-password">
+            </label>
+          </div>
+          <p class="registration-note">Facility profile and resource values are self-reported by the registering organisation. Independent verification may be required before relying on these details for operational decisions. Keep patient information restricted to authorised referrals.</p>
+        </div>
+
+        <div id="registerError" class="form-message error hidden" role="alert" aria-live="polite"></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-home>Cancel</button>
+          <button type="submit" class="btn btn-primary">Create hospital account →</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="loginView" class="view hidden">
+      <div class="door">
+  <section class="door-copy">
+    <div class="route-strip" aria-hidden="true"><b class="stop-p">P</b><b class="stop-a">A</b><b class="stop-h on">H</b></div>
+    <span class="eyebrow">For hospitals</span>
+    <h1>See the ambulance before it arrives</h1>
+    <p>Show ambulance crews which beds, staff, equipment and blood you have right now.</p>
+    <ul class="door-points"><li>Say which beds are free</li><li>Accept or decline ambulance referrals</li><li>See who is coming and when</li></ul>
+  </section>
+        <form id="loginForm" class="door-card">
+          <h2>Sign in</h2>
+          <p>Use the username or email you registered with.</p>
+          <label>Email / username
+            <input name="username" required autocomplete="username">
+          </label>
+          <label>Password
+            <input name="password" type="password" required autocomplete="current-password">
+          </label>
+          <div id="loginError" class="form-message error hidden" role="alert"></div>
+          <button class="btn btn-primary full" type="submit">Sign in</button>
+          <p class="door-switch">New here? <button class="text-button" type="button" id="loginRegister">Register hospital</button></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="dashboardView" class="view hidden">
+      <div class="hospital-dashboard-layout">
+        <aside class="hospital-sidebar" aria-label="Hospital workspace navigation">
+          <a class="hospital-sidebar-brand" href="/hospital/" id="hospitalSidebarHome" aria-label="MediRoute hospital workspace">
+            <img class="hospital-sidebar-brand-icon" src="/logo.svg" alt="">
+            <span>MediRoute<small>Hospital Portal</small></span>
+          </a>
+          <button type="button" class="hospital-menu-btn" id="hospitalMenuBtn" aria-expanded="false" aria-controls="hospitalNav"><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"></use></svg> Menu</button>
+          <div class="hospital-sidebar-label">Workspace</div>
+          <nav class="hospital-sidebar-nav" id="hospitalNav" aria-label="Hospital dashboard pages">
+            <button type="button" class="hospital-nav-btn active" data-dashboard-page="overview"><span class="hospital-nav-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#home"></use></svg></span><span>Overview</span></button>
+            <button type="button" class="hospital-nav-btn" data-dashboard-page="referrals"><span class="hospital-nav-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#file"></use></svg></span><span>Referrals</span><b id="navPendingCount">0</b></button>
+            <button type="button" class="hospital-nav-btn" data-dashboard-page="tracking"><span class="hospital-nav-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#pin"></use></svg></span><span>Live tracking</span></button>
+            <button type="button" class="hospital-nav-btn" data-dashboard-page="admissions"><span class="hospital-nav-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#person"></use></svg></span><span>Patients & admissions</span></button>
+            <button type="button" class="hospital-nav-btn" data-dashboard-page="resources"><span class="hospital-nav-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#building"></use></svg></span><span>Hospital & resources</span></button>
+          </nav>
+          <div class="hospital-sidebar-spacer"></div>
+          <div class="hospital-sidebar-footer">
+            <span class="hospital-sidebar-footer-mark" aria-hidden="true">H</span>
+            <span><strong id="hospitalSidebarName">Hospital account</strong><small>Connected workspace</small></span>
+          </div>
+        </aside>
+        <div class="hospital-dashboard-main">
+          <div class="dashboard-header">
+        <div>
+          <span class="eyebrow">Hospital workspace</span>
+          <h1 id="dashboardName">Hospital Dashboard</h1>
+          <p id="dashboardLocation" class="muted"></p>
+        </div>
+        <div class="header-actions">
+          <label class="status-control">Emergency status
+            <select id="hospitalOperationalStatus"><option value="accepting">Accepting emergencies</option><option value="limited">Limited capacity</option><option value="not_accepting">Not accepting</option></select>
+          </label>
+          <button class="btn btn-outline" id="updateButton" type="button">Update details</button>
+          <button class="btn btn-outline" id="logoutButton" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <section class="dashboard-page active" id="overviewPage" data-dashboard-page-panel="overview">
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-icon blue"><svg class="icon" aria-hidden="true"><use href="/icons.svg#bed"></use></svg></span><p>Total beds</p><strong id="statTotalBeds">0</strong><small>Hospital-reported capacity</small></article>
+        <article class="stat-card"><span class="stat-icon green">✓</span><p>Available beds</p><strong id="statAvailableBeds">0</strong><small>Changes with accepted referrals and discharge</small></article>
+      </div>
+
+      <div class="panel overview-map-panel">
+        <div class="panel-heading"><div><h2>Incoming ambulance activity</h2><p>Ambulances you have accepted that are on their way. Pick one on the map, or open Live tracking for more.</p></div><button class="btn btn-outline" type="button" data-open-dashboard-page="tracking">Open live tracking →</button></div>
+        <div id="hospitalOverviewMap" class="hospital-location-map overview-tracking-map"></div>
+        <small id="hospitalOverviewStatus" class="map-status">No ambulance is on its way right now.</small>
+      </div>
+      <div class="overview-bottom-grid">
+        <div class="panel"><div class="panel-heading"><div><h2>Incoming requests</h2><p>Waiting for you to accept or decline.</p></div><button class="text-button" type="button" data-open-dashboard-page="referrals">View referrals →</button></div><div id="overviewPendingList" class="overview-pending-list"><p class="muted">No pending referrals.</p></div></div>
+        <div class="panel"><div class="panel-heading"><div><h2>Hospital readiness</h2><p>Current self-reported bed capacity.</p></div><button class="text-button" type="button" data-open-dashboard-page="resources">Manage resources →</button></div><div id="overviewReadiness" class="readiness-summary"></div></div>
+      </div>
+      </section>
+
+      <section class="dashboard-page" id="resourcesPage" data-dashboard-page-panel="resources">
+      <div class="dashboard-grid">
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Hospital profile</h2><p>Your registered information</p></div><button class="text-button" id="profileEdit" type="button">Edit profile →</button></div>
+          <div id="profileDetails" class="detail-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Bed availability</h2><p>Current bed status</p></div><span class="pill green-pill">Resource overview</span></div>
+          <div id="bedDetails" class="resource-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Specialties & doctors</h2><p>Staffing summary</p></div></div>
+          <div id="doctorDetailsView" class="resource-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Equipment inventory</h2><p>Equipment that is working</p></div></div>
+          <div id="equipmentDetailsView" class="resource-list"></div>
+        </article>
+
+        <article class="panel full-panel">
+          <div class="panel-heading"><div><h2>Blood group availability</h2><p>Blood groups selected by the hospital</p></div></div>
+          <div id="bloodGroupsDetailsView" class="service-chips"></div>
+        </article>
+
+        <article class="panel full-panel">
+          <div class="panel-heading"><div><h2>Emergency services</h2><p>Services you can offer now</p></div></div>
+          <div id="servicesDetailsView" class="service-chips"></div>
+        </article>
+      </div>
+      <p class="last-updated" id="lastUpdated"></p>
+      <div class="resources-page-action"><button class="btn btn-primary" type="button" id="openUpdateFromResources">Update hospital details & resources</button></div>
+      </section>
+
+      <section class="dashboard-page" id="referralsPage" data-dashboard-page-panel="referrals">
+      <div class="panel full-panel hospital-incoming-panel" id="incomingReferralsPanel">
+        <div class="panel-heading"><div><h2>Incoming emergency referrals</h2><p>New requests from ambulance crews show up here by themselves while this page is open.</p></div><div class="incoming-header-actions"><span class="pill green-pill" id="incomingCount">0 active</span><button class="btn btn-outline refresh-incoming" id="refreshIncomingButton" type="button">Refresh requests</button></div></div>
+        <div id="incomingAlert" class="incoming-alert hidden" role="status" aria-live="polite"></div>
+        <p id="incomingLastSync" class="incoming-sync muted small">Checking for requests…</p>
+        <div id="hospitalIncoming" class="incoming-list"><p class="muted">No incoming emergency referrals.</p></div>
+      </div>
+      </section>
+
+      <section class="dashboard-page" id="admissionsPage" data-dashboard-page-panel="admissions">
+      <div class="panel full-panel hospital-incoming-panel">
+        <div class="panel-heading"><div><h2>Walk-in admissions</h2><p>For patients who arrive without MediRoute. The bed and equipment come off your free count straight away.</p></div><span class="pill green-pill" id="directAdmissionCount">0 admitted</span></div>
+        <form id="directAdmissionForm" class="direct-admission-form">
+          <div class="form-grid">
+            <label>Patient / case reference (optional)<input name="caseReference" maxlength="80" placeholder="Your hospital case reference"></label>
+            <label>Bed category *<select name="bedCategory" required><option value="general">General</option><option value="icu">ICU</option><option value="emergency">Emergency</option><option value="trauma">Trauma</option><option value="isolation">Isolation</option></select></label>
+          </div>
+          <p class="muted small">Equipment this patient is using. You can only pick units that work and are free.</p>
+          <div class="specialty-list">
+            <label class="check-option"><input type="checkbox" name="directEquipment" value="Oxygen Units"> Oxygen unit</label>
+            <label class="check-option"><input type="checkbox" name="directEquipment" value="Ventilators"> Ventilator</label>
+            <label class="check-option"><input type="checkbox" name="directEquipment" value="Defibrillators"> Defibrillator</label>
+            <label class="check-option"><input type="checkbox" name="directEquipment" value="ECG Machines"> ECG machine</label>
+            <label class="check-option"><input type="checkbox" name="directEquipment" value="Patient Monitors"> Patient monitor</label>
+            <label class="check-option"><input type="checkbox" name="directEquipment" value="Suction Machines"> Suction machine</label>
+            <label class="check-option"><input type="checkbox" name="directEquipment" value="Infusion Pumps"> Infusion pump</label>
+            <label class="check-option"><input type="checkbox" name="directEquipment" value="Patient Transport Equipment"> Patient transport equipment</label>
+          </div>
+          <p class="resource-helper">Tick an item, then say how many. You cannot go above what is free.</p>
+          <div class="resource-config-list direct-equipment-list" data-resource-list="directEquipment" aria-live="polite">
+            <div class="resource-config" data-resource-field="directEquipment" data-resource-name="Oxygen Units" hidden><label>Oxygen units allocated<input data-direct-equipment="Oxygen Units" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config" data-resource-field="directEquipment" data-resource-name="Ventilators" hidden><label>Ventilator units allocated<input data-direct-equipment="Ventilators" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config" data-resource-field="directEquipment" data-resource-name="Defibrillators" hidden><label>Defibrillator units allocated<input data-direct-equipment="Defibrillators" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config" data-resource-field="directEquipment" data-resource-name="ECG Machines" hidden><label>ECG machine units allocated<input data-direct-equipment="ECG Machines" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config" data-resource-field="directEquipment" data-resource-name="Patient Monitors" hidden><label>Patient monitor units allocated<input data-direct-equipment="Patient Monitors" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config" data-resource-field="directEquipment" data-resource-name="Suction Machines" hidden><label>Suction machine units allocated<input data-direct-equipment="Suction Machines" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config" data-resource-field="directEquipment" data-resource-name="Infusion Pumps" hidden><label>Infusion pump units allocated<input data-direct-equipment="Infusion Pumps" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            <div class="resource-config" data-resource-field="directEquipment" data-resource-name="Patient Transport Equipment" hidden><label>Patient transport units allocated<input data-direct-equipment="Patient Transport Equipment" type="number" min="1" step="1" inputmode="numeric"></label></div>
+          </div>
+          <details class="direct-blood-details"><summary>Record blood units used at admission (optional)</summary>
+            <p class="resource-helper">Tick the groups used and enter the units. You cannot go above your stock.</p>
+            <div class="specialty-list blood-group-list">
+              <label class="check-option"><input type="checkbox" name="directBloodGroups" value="A+"> A+</label>
+              <label class="check-option"><input type="checkbox" name="directBloodGroups" value="A-"> A−</label>
+              <label class="check-option"><input type="checkbox" name="directBloodGroups" value="B+"> B+</label>
+              <label class="check-option"><input type="checkbox" name="directBloodGroups" value="B-"> B−</label>
+              <label class="check-option"><input type="checkbox" name="directBloodGroups" value="AB+"> AB+</label>
+              <label class="check-option"><input type="checkbox" name="directBloodGroups" value="AB-"> AB−</label>
+              <label class="check-option"><input type="checkbox" name="directBloodGroups" value="O+"> O+</label>
+              <label class="check-option"><input type="checkbox" name="directBloodGroups" value="O-"> O−</label>
+            </div>
+            <div class="resource-config-list blood-config-list" data-resource-list="directBloodGroups" aria-live="polite">
+              <div class="resource-config blood-config" data-resource-field="directBloodGroups" data-resource-name="A+" hidden><label>A+ units used<input data-direct-blood="A+" type="number" min="1" step="1" inputmode="numeric"></label></div>
+              <div class="resource-config blood-config" data-resource-field="directBloodGroups" data-resource-name="A-" hidden><label>A− units used<input data-direct-blood="A-" type="number" min="1" step="1" inputmode="numeric"></label></div>
+              <div class="resource-config blood-config" data-resource-field="directBloodGroups" data-resource-name="B+" hidden><label>B+ units used<input data-direct-blood="B+" type="number" min="1" step="1" inputmode="numeric"></label></div>
+              <div class="resource-config blood-config" data-resource-field="directBloodGroups" data-resource-name="B-" hidden><label>B− units used<input data-direct-blood="B-" type="number" min="1" step="1" inputmode="numeric"></label></div>
+              <div class="resource-config blood-config" data-resource-field="directBloodGroups" data-resource-name="AB+" hidden><label>AB+ units used<input data-direct-blood="AB+" type="number" min="1" step="1" inputmode="numeric"></label></div>
+              <div class="resource-config blood-config" data-resource-field="directBloodGroups" data-resource-name="AB-" hidden><label>AB− units used<input data-direct-blood="AB-" type="number" min="1" step="1" inputmode="numeric"></label></div>
+              <div class="resource-config blood-config" data-resource-field="directBloodGroups" data-resource-name="O+" hidden><label>O+ units used<input data-direct-blood="O+" type="number" min="1" step="1" inputmode="numeric"></label></div>
+              <div class="resource-config blood-config" data-resource-field="directBloodGroups" data-resource-name="O-" hidden><label>O− units used<input data-direct-blood="O-" type="number" min="1" step="1" inputmode="numeric"></label></div>
+            </div>
+          </details>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">Record walk-in admission</button></div>
+        </form>
+        <div id="hospitalDirectAdmissions" class="incoming-list"><p class="muted">No walk-in admissions recorded.</p></div>
+      </div>
+      </section>
+
+      <section class="dashboard-page" id="trackingPage" data-dashboard-page-panel="tracking">
+      <div class="panel full-panel tracking-workspace-panel">
+        <div class="panel-heading"><div><h2>Live ambulance tracking</h2><p>Every ambulance on its way to you. Pick one to see its route and patient.</p></div><button class="btn btn-outline" id="fitTrackingMap" type="button">Fit all ambulances</button></div>
+        <div id="hospitalTrackingMap" class="hospital-location-map tracking-map"></div>
+        <small id="hospitalTrackingStatus" class="map-status">No ambulance is on its way right now.</small>
+        <div class="selected-ambulance-details" id="selectedAmbulanceDetails"><div class="empty"><div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#pin"></use></svg></div><h3>Select an incoming ambulance</h3><p>Patient and crew details will appear here.</p></div></div>
+      </div>
+      </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="updateView" class="view hidden">
+      <button class="back-link" id="cancelUpdateTop" type="button">← Back to dashboard</button>
+      <div class="page-heading">
+        <span class="eyebrow">Hospital workspace</span>
+        <h1>Update hospital details</h1>
+        <p>Change what crews see about your hospital.</p>
+      </div>
+
+      <form id="updateForm">
+        <div class="form-section">
+          <div class="section-title"><span>01</span><div><h2>Basic hospital details</h2><p>Update contact and location information</p></div></div>
+          <div class="form-grid">
+            <label class="wide">Hospital name *<input name="hospitalName" required></label>
+            <label>Registration / license number<input name="license"></label>
+            <label>Contact person's name *<input name="contactName" required></label>
+            <label>Designation<input name="designation"></label>
+            <label>Phone number *<input name="phone" type="tel" required pattern="[0-9+\-\s]{8,16}"></label>
+            <label>Email address *<input name="email" type="email" required></label>
+            <label class="wide">Street address *<input name="address" required></label>
+            <label>City / town *<input name="city" required></label>
+            <label>District *<input name="district" required></label>
+            <label>State *<input name="state" required></label>
+            <label>PIN code *<input name="pin" required inputmode="numeric" pattern="[0-9]{5,10}"></label>
+            <div class="wide hospital-map-picker">
+              <div class="map-picker-heading"><strong>Pinpoint hospital location</strong><span>Search for the address, use this device's location, or drag the marker.</span></div>
+              <div class="map-search-row"><input type="text" id="updateMapSearch" aria-label="Search the map for your hospital" placeholder="Search address, area or landmark"><button type="button" class="btn btn-outline" id="updateMapSearchBtn">Find on map</button><button type="button" class="btn btn-outline" id="updateUseLocation">Use my location</button></div>
+              <div id="updateHospitalMap" class="hospital-location-map"></div>
+              <small id="updateMapStatus" class="map-status">Select the hospital entrance or building on the map.</small>
+              <input type="hidden" name="latitude" id="updateLatitude"><input type="hidden" name="longitude" id="updateLongitude"><input type="hidden" name="locationSource" id="updateLocationSource" value="map-pin">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title"><span>02</span><div><h2>Specialties and doctors</h2><p>Update medical specialties and staff availability</p></div></div>
+          <div class="specialty-list">
+            <label class="check-option"><input type="checkbox" name="specialties" value="Cardiology"> Cardiology</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Neurology"> Neurology</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Orthopedics"> Orthopedics</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Pediatrics"> Pediatrics</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="General Medicine"> General Medicine</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Trauma Care"> Trauma Care</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Surgery"> Surgery</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Maternity"> Maternity</label>
+            <label class="check-option"><input type="checkbox" name="specialties" value="Other"> Other</label>
+          </div>
+          <label class="top-gap">Doctor details<textarea name="doctorDetails" rows="3"></textarea></label>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title"><span>03</span><div><h2>Bed availability</h2><p>Keep counts current and consistent</p></div></div>
+          <div class="form-grid four-grid">
+            <label>Total beds *<input name="totalBeds" type="number" min="0" required></label>
+            <label>Available beds *<input name="availableBeds" type="number" min="0" required></label>
+            <label>Occupied beds<input name="occupiedBeds" type="number" min="0"></label>
+            <label>Reserved beds<input name="reservedBeds" type="number" min="0"></label>
+            <label>ICU beds total<input name="icuBeds" type="number" min="0" value="0"></label>
+            <label>ICU beds available<input name="availableIcuBeds" type="number" min="0" value="0"></label>
+            <label>Emergency beds total<input name="emergencyBeds" type="number" min="0" value="0"></label>
+            <label>Emergency beds available<input name="availableEmergencyBeds" type="number" min="0" value="0"></label>
+            <label>Trauma beds total<input name="traumaBeds" type="number" min="0" value="0"></label>
+            <label>Trauma beds available<input name="availableTraumaBeds" type="number" min="0" value="0"></label>
+            <label>Isolation beds total<input name="isolationBeds" type="number" min="0" value="0"></label>
+            <label>Isolation beds available<input name="availableIsolationBeds" type="number" min="0" value="0"></label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title"><span>04</span><div><h2>Medical equipment</h2><p>Tick an item to change its number and working status. Units already reserved stay reserved.</p></div></div>
+          <div class="specialty-list">
+            <label class="check-option"><input type="checkbox" name="equipment" value="Ventilators"> Ventilators</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Defibrillators"> Defibrillators</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Oxygen Units"> Oxygen units</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="ECG Machines"> ECG machines</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Patient Monitors"> Patient monitors</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="X-ray Machines"> X-ray machines</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="CT Scanners"> CT scanners</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="MRI Scanners"> MRI scanners</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Operation Theatres"> Operation theatres</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Patient Transport Equipment"> Patient transport equipment</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Suction Machines"> Suction machines</label>
+            <label class="check-option"><input type="checkbox" name="equipment" value="Infusion Pumps"> Infusion pumps</label>
+          </div>
+          <p class="resource-helper">Tick what you have. Boxes for the number and working status open under each one.</p>
+          <div class="resource-config-list" data-resource-list="equipment" aria-live="polite">
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="Ventilators" hidden>
+              <label>Ventilator units<input name="equipmentQty_Ventilators" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Ventilators"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="Defibrillators" hidden>
+              <label>Defibrillator units<input name="equipmentQty_Defibrillators" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Defibrillators"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="Oxygen Units" hidden>
+              <label>Oxygen units<input name="equipmentQty_Oxygen Units" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Oxygen Units"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="ECG Machines" hidden>
+              <label>ECG machine units<input name="equipmentQty_ECG Machines" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_ECG Machines"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="Patient Monitors" hidden>
+              <label>Patient monitor units<input name="equipmentQty_Patient Monitors" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Patient Monitors"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="Suction Machines" hidden>
+              <label>Suction machine units<input name="equipmentQty_Suction Machines" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Suction Machines"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="Infusion Pumps" hidden>
+              <label>Infusion pump units<input name="equipmentQty_Infusion Pumps" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Infusion Pumps"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="X-ray Machines" hidden>
+              <label>X-ray machine units<input name="equipmentQty_X-ray Machines" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_X-ray Machines"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="CT Scanners" hidden>
+              <label>CT scanner units<input name="equipmentQty_CT Scanners" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_CT Scanners"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="MRI Scanners" hidden>
+              <label>MRI scanner units<input name="equipmentQty_MRI Scanners" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_MRI Scanners"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="Operation Theatres" hidden>
+              <label>Operation theatre units<input name="equipmentQty_Operation Theatres" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Operation Theatres"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+            <div class="resource-config" data-resource-field="equipment" data-resource-name="Patient Transport Equipment" hidden>
+              <label>Patient transport equipment units<input name="equipmentQty_Patient Transport Equipment" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label>Operational status<select name="equipmentOperational_Patient Transport Equipment"><option value="true">Operational</option><option value="false">Out of service</option></select></label>
+            </div>
+          </div>
+          <label class="top-gap">Other equipment and notes<textarea name="otherEquipment" rows="2"></textarea></label>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title"><span>05</span><div><h2>Blood group availability</h2><p>Update the blood groups currently in stock and their unit counts</p></div></div>
+          <div class="specialty-list blood-group-list">
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="A+"> A+</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="A-"> A−</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="B+"> B+</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="B-"> B−</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="AB+"> AB+</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="AB-"> AB−</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="O+"> O+</label>
+            <label class="check-option"><input type="checkbox" name="bloodGroups" value="O-"> O−</label>
+          </div>
+                    <p class="resource-helper">Tick the groups you have, then enter the units.</p>
+          <div class="resource-config-list blood-config-list" data-resource-list="bloodGroups" aria-live="polite">
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="A+" hidden>
+              <label>A+ blood units available<input name="bloodUnits_A+" type="number" min="1" step="1" inputmode="numeric"></label>
+            </div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="A-" hidden>
+              <label>A- blood units available<input name="bloodUnits_A-" type="number" min="1" step="1" inputmode="numeric"></label>
+            </div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="B+" hidden>
+              <label>B+ blood units available<input name="bloodUnits_B+" type="number" min="1" step="1" inputmode="numeric"></label>
+            </div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="B-" hidden>
+              <label>B- blood units available<input name="bloodUnits_B-" type="number" min="1" step="1" inputmode="numeric"></label>
+            </div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="AB+" hidden>
+              <label>AB+ blood units available<input name="bloodUnits_AB+" type="number" min="1" step="1" inputmode="numeric"></label>
+            </div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="AB-" hidden>
+              <label>AB- blood units available<input name="bloodUnits_AB-" type="number" min="1" step="1" inputmode="numeric"></label>
+            </div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="O+" hidden>
+              <label>O+ blood units available<input name="bloodUnits_O+" type="number" min="1" step="1" inputmode="numeric"></label>
+            </div>
+            <div class="resource-config blood-config hidden" data-resource-field="bloodGroups" data-resource-name="O-" hidden>
+              <label>O- blood units available<input name="bloodUnits_O-" type="number" min="1" step="1" inputmode="numeric"></label>
+            </div>
+          </div>
+          <label class="top-gap">Other / rare blood groups (optional)
+            <input name="rareBloodGroups" type="text" placeholder="e.g. Bombay (Oh), Rh-null, or another rare group">
+          </label>
+        </div>
+
+        <div class="form-section">
+          <div class="section-title"><span>06</span><div><h2>Emergency services</h2><p>Update emergency contact and services</p></div></div>
+          <div class="specialty-list">
+            <label class="check-option"><input type="checkbox" name="services" value="Emergency Department"> Emergency department</label>
+            <label class="check-option"><input type="checkbox" name="services" value="Trauma Care"> Trauma care</label>
+            <label class="check-option"><input type="checkbox" name="services" value="Emergency Surgery"> Emergency surgery</label>
+            <label class="check-option"><input type="checkbox" name="services" value="Burns Care"> Burns care</label>
+            <label class="check-option"><input type="checkbox" name="services" value="Laboratory"> Laboratory</label>
+            <label class="check-option"><input type="checkbox" name="services" value="24/7 Emergency"> 24/7 emergency</label>
+          </div>
+          <div class="form-grid">
+            <label>Emergency contact number<input name="emergencyPhone" type="tel"></label>
+          </div>
+        </div>
+
+        <div id="updateError" class="form-message error hidden" role="alert" aria-live="polite"></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="cancelUpdate">Cancel changes</button>
+          <button type="submit" class="btn btn-primary">Save Changes ✓</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+  </main>
+
+  <footer class="site-footer"><nav aria-label="Site links"><a href="/">Home</a><a href="/patient/">Patient portal</a><a href="/ambulance/">Ambulance portal</a><a href="/hospital/">Hospital portal</a></nav><p>Bed and equipment numbers are reported by each hospital.</p><p>© <span class="year">2026</span> MediRoute</p></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/shared-sync.js"></script>
+  <script src="/patient/map-services.js"></script>
+  <script src="/hospital/app.js"></script>
+</body>
+</html>
