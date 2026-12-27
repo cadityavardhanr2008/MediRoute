@@ -76,3 +76,7 @@ The front end is plain HTML, CSS and JavaScript. The server is a single Node.js 
 - Everyone has to sign in again when the server restarts.
 
 The detailed rules and troubleshooting are in [GUIDE.md](GUIDE.md). Past changes are in [CHANGELOG.md](CHANGELOG.md).
+
+## Author
+
+[C Aditya Vardhan Reddy](https://github.com/cadityavardhanr2008)
