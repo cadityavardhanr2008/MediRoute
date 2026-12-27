@@ -1,0 +1,14 @@
+{
+  "name": "mediroute-three-portal",
+  "version": "1.3.7",
+  "private": true,
+  "description": "MediRoute integrated patient, ambulance and hospital coordination application",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/static-check.js && node tests/optimistic.js && node tests/integration.js",
+    "reset-data": "node reset-data.js"
+  }
+}

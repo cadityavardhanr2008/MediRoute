@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#176b87">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="description" content="MediRoute links patients, ambulance crews and hospitals in one shared emergency trip, from the request to the hospital handover.">
+  <title>MediRoute | Ambulance, patient and hospital coordination</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="gateway.css">
+</head>
+<body>
+  <main class="gateway-shell">
+    <header class="gateway-brand"><a class="brand-link" href="/"><img class="brand-mark" src="/logo.svg" alt=""><span>MediRoute</span></a><span class="gateway-local">Live field test</span></header>
+    <section class="gateway-intro"><h1>One ambulance trip, shared by patient, crew and hospital</h1><p>Sign in or create an account as a patient, ambulance crew or hospital. All three see the same trip as it happens.</p></section>
+    <section class="portal-grid" aria-label="Choose portal">
+      <a class="portal-card patient-card" href="/patient/"><span class="route-stop" aria-hidden="true">P</span><svg class="route-line" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 9 18H36L45 6H76L88 28 100 44"/></svg><h2>I'm a patient</h2><p>Request an ambulance, then follow it to you and on to the hospital.</p><span class="portal-action">Open patient portal <b>→</b></span></a>
+      <a class="portal-card crew-card" href="/ambulance/"><span class="route-stop" aria-hidden="true">A</span><svg class="route-line" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 9 18H36L45 6H76L88 28 100 44"/></svg><h2>I'm ambulance crew</h2><p>Share your live location, get assigned to nearby requests and find a hospital with room.</p><span class="portal-action">Open ambulance portal <b>→</b></span></a>
+      <a class="portal-card hospital-card" href="/hospital/"><span class="route-stop" aria-hidden="true">H</span><h2>I'm a hospital</h2><p>Keep beds and equipment up to date, answer referrals and confirm the handover.</p><span class="portal-action">Open hospital portal <b>→</b></span></a>
+    </section>
+    <section class="gateway-info"><div><strong>Account setup</strong><span>MediRoute starts empty, with no sample accounts or trips.</span><span>Create each account in its own portal.</span></div><div class="gateway-notice">MediRoute is not a certified emergency dispatch service. For emergencies, contact your local emergency services directly.</div></section>
+    <footer class="site-footer"><nav aria-label="Site links"><a href="/">Home</a><a href="/patient/">Patient portal</a><a href="/ambulance/">Ambulance portal</a><a href="/hospital/">Hospital portal</a></nav><p>All three portals share one MediRoute server.</p><p>© <span class="year">2026</span> MediRoute</p></footer>
+  </main>
+  <script src="/shared-sync.js"></script>
+</body>
+</html>
