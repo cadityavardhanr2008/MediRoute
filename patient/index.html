@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Patient Portal | MediRoute</title>
+<meta name="theme-color" content="#176b87">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="description" content="Request an ambulance, follow it live on the map and see which hospital is expecting you.">
+<link rel="stylesheet" href="styles.css?v=20261031-mapfinal">
+<!-- Leaflet is the map renderer; application styling remains in the existing styles.css. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/gateway.css">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+</head>
+<body>
+
+<div id="authView" class="door-page">
+<header class="door-bar"><a class="door-brand" href="/" aria-label="MediRoute home"><img src="/logo.svg" alt="" width="40" height="40"><span>MediRoute<small>Patient Portal</small></span></a><a class="door-back" href="/">All portals</a></header>
+<main class="door">
+  <section class="door-copy">
+    <div class="route-strip" aria-hidden="true"><b class="stop-p on">P</b><b class="stop-a">A</b><b class="stop-h">H</b></div>
+    <span class="eyebrow">For patients</span>
+    <h1>Request an ambulance and watch it come to you</h1>
+    <p>Tell us what happened and where you are. The nearest free ambulance gets your request.</p>
+    <div class="door-emergency"><button class="btn danger" id="guestEmergency" type="button">Request ambulance now</button><span>No account needed</span></div>
+    <ul class="door-points"><li>Report an emergency</li><li>Follow the ambulance on the map</li><li>See which hospital is expecting you</li></ul>
+    <p class="door-notice">In a real medical emergency, call your local emergency services.</p>
+  </section>
+  <section class="door-card">
+      <div id="loginForm">
+        <h2>Sign in</h2><p class="muted">Use your patient account</p>
+        <form id="loginFormEl">
+          <div class="field"><label for="loginEmail">Email or patient ID</label><input id="loginEmail" autocomplete="username" required></div>
+          <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" minlength="8" required></div>
+          <label class="checkbox-row"><input id="showPass" type="checkbox"> Show password</label>
+          <div id="loginError" class="field-error" role="alert"></div>
+          <button class="btn primary full" type="submit">Sign in</button>
+        </form>
+        <p class="door-switch">New here? <a href="#" id="toRegister">Create an account</a></p>
+      </div>
+      <div id="registerForm" class="hidden">
+        <h2>Create your account</h2><p class="muted">Fields marked * are required.</p>
+        <form id="registerFormEl">
+          <div class="field"><label for="regName">Full name *</label><input id="regName" required minlength="2" placeholder="e.g. Alex Morgan"></div>
+          <div class="field"><label for="regEmail">Email *</label><input id="regEmail" type="email" required></div>
+          <div class="row"><div class="field"><label for="regPhone">Mobile (optional)</label><input id="regPhone" type="tel"></div><div class="field"><label for="regBlood">Blood group (optional)</label><select id="regBlood"><option value="">Not provided</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div></div>
+          <div class="field"><label for="regPassword">Password *</label><input id="regPassword" type="password" minlength="8" required placeholder="At least 8 characters"></div>
+          <div class="field"><label for="regConfirm">Confirm password *</label><input id="regConfirm" type="password" minlength="8" required></div>
+          <div id="registerError" class="field-error" role="alert"></div>
+          <button class="btn primary full" type="submit">Create account</button>
+        </form>
+        <p class="door-switch">Already registered? <a href="#" id="toLogin">Sign in</a></p>
+      </div>
+  </section>
+</main>
+<footer class="site-footer"><nav aria-label="Site links"><a href="/">Home</a><a href="/patient/">Patient portal</a><a href="/ambulance/">Ambulance portal</a><a href="/hospital/">Hospital portal</a></nav><p>Use fictional or consented field-test information only. Do not rely on this application for emergency response.</p><p>© <span class="year">2026</span> MediRoute</p></footer>
+</div>
+<div id="appView" class="app hidden" style="display:none;">
+  <!-- Hidden compatibility targets for the existing patient script; no visible UI change. -->
+  <div class="hidden" aria-hidden="true"><span id="dashPatientId"></span><span id="profileComplete"></span><span id="historyCount"></span></div>
+  <aside class="sidebar" id="sideMenu" aria-label="Menu">
+    <a class="brand" href="/patient/" data-goto="dashboard"><img class="brand-mark" src="/logo.svg" alt=""><span>MediRoute<small>Patient Portal</small></span></a>
+    <div class="nav-label">Menu</div>
+    <button class="nav-btn active" data-page="dashboard"><span class="ico"><svg class="icon" aria-hidden="true"><use href="/icons.svg#home"></use></svg></span>Home</button>
+    <button class="nav-btn" data-page="emergency"><span class="ico"><svg class="icon" aria-hidden="true"><use href="/icons.svg#cross"></use></svg></span>Emergency</button>
+    <button class="nav-btn" data-page="tracking"><span class="ico"><svg class="icon" aria-hidden="true"><use href="/icons.svg#pin"></use></svg></span>Track journey</button>
+    <button class="nav-btn" data-page="profile"><span class="ico"><svg class="icon" aria-hidden="true"><use href="/icons.svg#person"></use></svg></span>My Profile</button>
+    <button class="nav-btn" data-page="history"><span class="ico"><svg class="icon" aria-hidden="true"><use href="/icons.svg#clock"></use></svg></span>Journey history</button>
+    <button class="nav-btn" data-page="notifications"><span class="ico"><svg class="icon" aria-hidden="true"><use href="/icons.svg#bell"></use></svg></span>Notifications</button>
+    <button class="nav-btn" data-page="help"><span class="ico">?</span>Help</button>
+    <div class="nav-spacer"></div>
+    <div class="sidebar-bottom">
+      <div class="profile-mini"><div class="avatar" id="sideAvatar">P</div><div style="min-width:0"><strong id="sideName" style="display:block;font-size:14px">Patient</strong><span class="muted small">Patient account</span></div></div>
+      
+    </div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-left"><a href="/patient/" data-goto="dashboard" aria-label="MediRoute home"><img class="brand-mark" src="/logo.svg" alt="" style="width:34px;height:34px"></a><span class="topbar-title" id="topTitle">Patient dashboard</span></div>
+    <div class="top-actions"><button class="icon-btn" data-goto="notifications" aria-label="Open notifications"><svg class="icon" aria-hidden="true"><use href="/icons.svg#bell"></use></svg><span id="topUnreadDot" class="unread-dot hidden"></span></button><button class="btn outline" id="logoutBtn" style="padding:8px 12px">Sign out</button></div>
+  </header>
+  <main class="main">
+    <section id="page-dashboard" class="page active">
+      <div class="page-head"><div><h1>Your care journey</h1><p>Request help here and follow each trip.</p></div></div>
+      <div id="activeEmergencyBlock" class="hidden"></div>
+      <div id="dashboardIdle">
+        <div class="card hero-card"><div class="hero-row"><div style="max-width:610px"><h2 style="font-size:28px;margin:0 0 8px">Need emergency assistance?</h2><p>Tell us where you are and what happened. You can follow the ambulance from there.</p><button class="btn danger emergency-main-btn" data-goto="emergency"><span aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#cross"></use></svg></span><span>Request ambulance</span><span aria-hidden="true">→</span></button></div><div class="hero-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/icons.svg#ambulance"></use></svg></div></div></div>
+        <div class="grid three section-gap">
+          <button class="card quick-link" data-goto="profile"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#person"></use></svg></span><span><strong>My profile</strong><small>Contact and patient details</small></span><span class="quick-arrow">→</span></button>
+          <button class="card quick-link" data-goto="history"><span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#clock"></use></svg></span><span><strong>Journey history</strong><small>Review previous journeys</small></span><span class="quick-arrow">→</span></button>
+          <button class="card quick-link" data-goto="help"><span class="quick-icon">?</span><span><strong>Need help?</strong><small>How to use MediRoute</small></span><span class="quick-arrow">→</span></button>
+        </div>
+      </div>
+      <div class="grid two section-gap">
+        <div class="card"><div class="card-head"><div><h2>Recent updates</h2><p class="muted small">Updates about your request and journey.</p></div><button class="btn outline" data-goto="notifications">View all</button></div><div id="dashboardNotifications" class="list"></div></div>
+        <div class="card"><div class="card-head"><div><h2>Patient information</h2><p class="muted small">Your profile at a glance.</p></div><button class="btn outline" data-goto="profile">Edit</button></div><div class="list"><div class="list-item"><div class="list-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#person"></use></svg></div><div class="list-copy"><strong id="dashName">Patient</strong><span>Full name</span></div></div><div class="list-item"><div class="list-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#mail"></use></svg></div><div class="list-copy"><strong id="dashEmail"></strong><span>Email address</span></div></div><div class="list-item"><div class="list-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#drop"></use></svg></div><div class="list-copy"><strong id="dashBlood">Not provided</strong><span>Blood group · optional</span></div></div></div><div class="notice small">The ambulance crew sees these details when they take your request.</div></div>
+      </div>
+      <div class="card section-gap"><div class="card-head"><div><h2>Recent journeys</h2><p class="muted small">Your completed journey records.</p></div><button class="btn outline" data-goto="history">View history</button></div><div id="dashboardHistory"></div></div>
+    </section>
+
+    <section id="page-emergency" class="page">
+      <div class="page-head"><div><div class="eyebrow">Emergency request</div><h1>Report an emergency</h1><p>Set the pickup point, check the details, then send.</p></div><span class="pill red">SOS request</span></div>
+      <div class="notice warn" style="margin-bottom:20px"><b>Service notice:</b> This local test portal coordinates with the ambulance portal on the same MediRoute server. It does not contact real emergency dispatch. For urgent help, contact your local emergency services.</div>
+      <div id="emergencyExisting" class="card hidden"></div>
+      <div id="emergencyWizard" class="card">
+        <div class="steps" id="emergencySteps"><div class="step current" data-step-ind="1"><div class="step-circle">1</div>Location</div><div class="step" data-step-ind="2"><div class="step-circle">2</div>Details</div><div class="step" data-step-ind="3"><div class="step-circle">3</div>Review</div></div>
+        <div id="wizardStep1">
+          <div class="card-head"><div><h2>Where should help arrive?</h2><p class="muted">Use your current location, or type the address and mark it on the map.</p></div><span class="pill teal">Step 1 of 3</span></div>
+          <div class="grid equal">
+            <div>
+              <div class="field">
+                <label for="locationSearchQuery">Find a public place or landmark</label>
+                <input id="locationSearchQuery" type="search" autocomplete="off" placeholder="e.g. Tirupati Railway Station">
+                <span class="hint">Type a landmark or area, then press Search. Leave out medical or private details.</span>
+                <button id="searchLocationBtn" type="button" class="btn secondary full">Search map</button>
+              </div>
+              <div id="pickupSearchStatus" class="small muted" role="status" aria-live="polite"></div>
+              <div id="pickupSearchResults" class="list"></div>
+              <div class="notice" style="margin-top:12px">Pick a search result, tap the map or drag the marker. We need a point on the map to find the nearest ambulance.</div>
+              <button id="detectLocation" class="btn primary full" type="button" style="margin-top:16px">Detect my location</button>
+              <div id="locationFeedback" class="small muted" style="margin-top:12px" role="status">No location selected yet.</div>
+              <button id="clearPickupPin" class="btn outline full" type="button" style="margin-top:12px">Clear map pin</button>
+            </div>
+            <div>
+              <div class="field"><label for="manualAddress">Pickup address / landmark</label><textarea id="manualAddress" placeholder="Add a street, building, campus gate or nearby landmark"></textarea><span class="hint">Write the address the way you would tell a driver. We also need the point on the map to find the nearest ambulance.</span></div>
+              <div class="field"><label for="locationLabel">Location label (optional)</label><input id="locationLabel" placeholder="e.g. Main gate, Block B"></div>
+              <button id="confirmLocation" class="btn secondary full" type="button">Confirm pickup location</button>
+            </div>
+          </div>
+          <div class="pickup-map-layout" style="margin-top:20px">
+            <div id="pickupMap" class="map-box pickup-map-square" role="application" aria-label="Interactive square pickup location map"></div>
+            <aside class="pickup-coordinate-panel" aria-label="Selected pickup coordinates">
+              <div>
+                <div class="eyebrow">Pickup point</div>
+                <h3 style="margin:8px 0 4px">Location coordinates</h3>
+                <p class="muted small" id="pickupCoordinateHint">Use Detect my location or select a point on the map.</p>
+              </div>
+              <div class="pickup-coordinate-values">
+                <div class="pickup-coordinate-value"><span>Latitude</span><strong id="pickupLatitude">—</strong></div>
+                <div class="pickup-coordinate-value"><span>Longitude</span><strong id="pickupLongitude">—</strong></div>
+                <div class="pickup-coordinate-value"><span>Accuracy</span><strong id="pickupAccuracy">Not available</strong></div>
+                <div class="pickup-coordinate-value"><span>Location source</span><strong id="pickupLocationSource">Not detected</strong></div>
+              </div>
+              <div class="notice small" id="pickupCoordinateNote">The location comes from your device or the point you pick on the map. We never guess it from your internet address.</div>
+            </aside>
+          </div>
+          <div id="pickupMapStatus" class="small muted" role="status" style="margin-top:8px">Map data © OpenStreetMap contributors. Internet connection is required to load map tiles.</div>
+          <div class="notice small" style="margin-top:12px"><b>Map privacy:</b> When you search a public place, the search phrase is sent to OpenStreetMap's Nominatim service. When a road route is calculated, the selected pickup and destination coordinates are sent to the public OSRM routing service. Detect my location uses the browser and macOS location services only; MediRoute does not send your IP address to an IP-location provider. Your manually typed pickup description is not sent to place search unless you enter it in the search box. Use a safe test location during field testing. Do not use this unverified system for real emergencies.</div>
+          <div id="locationConfirmed" class="notice success hidden" style="margin-top:20px"><b>✓ Pickup location confirmed</b><div id="confirmedLocationText"></div><div id="confirmedCoords" class="small"></div></div>
+          <div class="actions" style="justify-content:flex-end;margin-top:24px"><button class="btn primary" id="nextLocation" disabled>Continue to details →</button></div>
+        </div>
+        <div id="wizardStep2" class="hidden">
+          <div class="card-head"><div><h2>Tell us what happened</h2><p class="muted">Keep it short. A few words are enough.</p></div><span class="pill teal">Step 2 of 3</span></div>
+          <form id="emergencyDetailsForm">
+            <div class="field"><label for="emergencyType">Emergency category *</label><select id="emergencyType" required><option value="">Choose a category</option><option>Medical emergency</option><option>Road accident</option><option>Breathing difficulty</option><option>Injury / bleeding</option><option>Other urgent situation</option></select></div>
+            <div class="field"><label for="incidentDescription">Brief description (optional)</label><textarea id="incidentDescription" maxlength="400" placeholder="Briefly describe the situation (avoid unnecessary personal details)"></textarea><span class="hint">Maximum 400 characters.</span></div>
+            <div class="row"><div class="field"><label for="emergencyContact">Contact number (optional)</label><input id="emergencyContact" type="tel"></div><div class="field"><label for="emergencyBlood">Blood group (optional)</label><select id="emergencyBlood"><option value="">Not provided</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div></div>
+            <div class="notice small">This is a patient-provided summary, not a diagnosis. MediRoute does not provide medical advice.</div>
+            <div class="actions" style="justify-content:space-between;margin-top:20px"><button type="button" class="btn outline" id="backDetails">← Back</button><button type="submit" class="btn primary">Review request →</button></div>
+          </form>
+        </div>
+        <div id="wizardStep3" class="hidden">
+          <div class="card-head"><div><h2>Review before submitting</h2><p class="muted">Read this through once before you send it.</p></div><span class="pill amber">Step 3 of 3</span></div>
+          <div id="reviewSummary" class="list"></div>
+          <label class="checkbox-row"><input type="checkbox" id="confirmRequest"><span>I confirm that the pickup location and request details are correct.</span></label>
+          <div id="reviewError" class="field-error" role="alert"></div>
+          <div class="actions" style="justify-content:space-between;margin-top:20px"><button class="btn outline" id="backReview">← Edit details</button><button class="btn danger" id="submitEmergency">Submit request</button></div>
+        </div>
+      </div>
+      <div class="muted small section-gap">Do not rely on this field-test build for real-world emergency response.</div>
+    </section>
+
+    <section id="page-request" class="page">
+      <div class="page-head"><div><div class="eyebrow">Request overview</div><h1>Emergency request details</h1><p>Where your request stands and what the crew can see.</p></div><button class="btn outline" data-goto="tracking">Open tracking →</button></div>
+      <div id="requestContent"></div>
+    </section>
+
+    <section id="page-tracking" class="page">
+      <div class="page-head"><div><div class="eyebrow">Journey monitor</div><h1>Ambulance tracking</h1><p>See where the ambulance is and how long it should take.</p></div><span class="pill teal"><svg class="icon" aria-hidden="true"><use href="/icons.svg#pin"></use></svg> Live tracking</span></div>
+      <div id="trackingContent"></div>
+    </section>
+
+    <section id="page-hospital" class="page">
+      <div class="page-head"><div><div class="eyebrow">Destination</div><h1>Hospital recommendation</h1><p>The hospital your ambulance crew chose.</p></div></div>
+      <div id="hospitalContent"></div>
+    </section>
+
+    <section id="page-intake" class="page">
+      <div class="page-head"><div><div class="eyebrow">Before arrival</div><h1>Hospital intake summary</h1><p>What the crew has recorded about you for the hospital.</p></div><span class="pill amber">Crew-entered details</span></div>
+      <div id="intakeContent"></div>
+    </section>
+
+    <section id="page-profile" class="page">
+      <div class="page-head"><div><div class="eyebrow">Your information</div><h1>Patient profile</h1><p>Your details, and up to two people you trust in an emergency.</p></div></div>
+      <div class="grid two"><div class="card"><div class="profile-header"><div class="profile-avatar" id="profileAvatar">P</div><div><h2 id="profileDisplayName">Patient</h2><span class="pill teal">Patient account</span><p class="muted small" id="profileDisplayId"></p></div></div><form id="profileForm"><div class="field"><label for="profileName">Full name *</label><input id="profileName" required minlength="2"></div><div class="field"><label for="profileEmail">Email *</label><input id="profileEmail" type="email" required></div><div class="row"><div class="field"><label for="profilePhone">Mobile number</label><input id="profilePhone" type="tel" placeholder="Optional"></div><div class="field"><label for="profileBlood">Blood group</label><select id="profileBlood"><option value="">Not provided</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div></div>
+          <input id="profileEmergencyContact" type="hidden" value="">
+          <div class="contact-editor-section">
+            <div class="contact-editor-heading"><div><h3>Emergency contacts</h3><p class="muted small">Add up to two trusted people who can come to your location or hospital if you need help.</p></div><span class="pill teal">Up to 2 people</span></div>
+            <div class="grid two contact-editor-grid">
+              <div class="contact-editor-card">
+                <div class="contact-editor-card-head"><span class="contact-index">01</span><div><strong>Primary contact</strong><small>First person to be notified</small></div></div>
+                <div class="field"><label for="profileContact1Name">Full name</label><input id="profileContact1Name" autocomplete="off" placeholder="e.g. Parent or trusted person"></div>
+                <div class="field"><label for="profileContact1Relation">Relationship</label><input id="profileContact1Relation" autocomplete="off" placeholder="e.g. Parent, sibling, friend"></div>
+                <div class="field"><label for="profileContact1Phone">Mobile number</label><input id="profileContact1Phone" type="tel" autocomplete="off" placeholder="Include country code if needed"></div>
+                <label class="checkbox-row contact-consent"><input id="profileContact1Consent" type="checkbox"> They have agreed to receive emergency alerts and location/hospital updates.</label>
+              </div>
+              <div class="contact-editor-card">
+                <div class="contact-editor-card-head"><span class="contact-index">02</span><div><strong>Secondary contact</strong><small>Another trusted person</small></div></div>
+                <div class="field"><label for="profileContact2Name">Full name</label><input id="profileContact2Name" autocomplete="off" placeholder="e.g. Nearby family member"></div>
+                <div class="field"><label for="profileContact2Relation">Relationship</label><input id="profileContact2Relation" autocomplete="off" placeholder="e.g. Neighbour, friend"></div>
+                <div class="field"><label for="profileContact2Phone">Mobile number</label><input id="profileContact2Phone" type="tel" autocomplete="off" placeholder="Include country code if needed"></div>
+                <label class="checkbox-row contact-consent"><input id="profileContact2Consent" type="checkbox"> They have agreed to receive emergency alerts and location/hospital updates.</label>
+              </div>
+            </div>
+            <p id="profileContactStatus" class="small muted contact-editor-footnote">Tick the box only if the person has agreed. Their details are saved on the MediRoute server.</p>
+          </div>
+          <div id="profileError" class="field-error" role="alert"></div><div class="actions"><button type="submit" class="btn primary">Save profile</button><button type="button" id="cancelProfile" class="btn outline">Cancel changes</button></div></form><div id="profileSuccess" class="notice success hidden" style="margin-top:16px" role="status">Profile saved.</div></div><div><div class="card"><h2>Profile completeness</h2><p class="muted small">Check your details and emergency contacts.</p><div id="profileProgress" style="height:8px;background:#e9eff3;border-radius:99px;overflow:hidden;margin:20px 0"><div id="profileProgressBar" style="height:100%;width:50%;background:var(--blue);border-radius:99px"></div></div><h3 id="profileProgressText">50% complete</h3><div id="profileMissing" class="list"></div></div><div class="notice section-gap"><b>Privacy reminder</b><br>Do not enter real sensitive medical information. Profile and emergency-contact changes are stored on the shared local server and are visible to the signed-in patient account. Emergency alerts are saved as previews only; no SMS or WhatsApp message is sent.</div></div></div>
+    </section>
+
+    <section id="page-notifications" class="page">
+      <div class="page-head"><div><div class="eyebrow">Updates</div><h1>Notifications</h1><p>What has happened on your trip so far.</p></div><button id="markAllRead" class="btn outline">Mark all as read</button></div>
+      <div class="card"><div id="notificationList" class="list"></div></div>
+    </section>
+
+    <section id="page-history" class="page">
+      <div class="page-head"><div><div class="eyebrow">Past activity</div><h1>Journey history</h1><p>Review your completed journeys.</p></div></div>
+      <div class="card"><div id="historyContent"></div></div>
+    </section>
+
+
+    <section id="page-help" class="page">
+      <div class="page-head"><div><div class="eyebrow">Guidance</div><h1>Help & field-test information</h1><p>How the patient portal works, and what it cannot do.</p></div></div>
+      <div class="grid two"><div class="card"><h2>How to use MediRoute</h2><div class="list"><div class="list-item"><div class="list-icon">1</div><div class="list-copy"><strong>Report an emergency</strong><span>Press Request ambulance, set your pickup point, say what happened, then check it and send.</span></div></div><div class="list-item"><div class="list-icon">2</div><div class="list-copy"><strong>Review assignment</strong><span>MediRoute picks a free ambulance that is sharing its location.</span></div></div><div class="list-item"><div class="list-icon">3</div><div class="list-copy"><strong>Follow the journey</strong><span>Open tracking to watch the ambulance on the map. It moves as the crew moves, so there is nothing to refresh.</span></div></div><div class="list-item"><div class="list-icon">4</div><div class="list-copy"><strong>Review your information</strong><span>Save up to two emergency contacts who have agreed, and read what the crew recorded. Alerts are only previews here; no SMS or WhatsApp is sent.</span></div></div></div></div><div><div class="card"><h2>What the labels mean</h2><p><span class="pill teal">Live device location</span> Comes from the crew's own device.</p><p><span class="pill amber">Account data</span> Your own account and journey information.</p><p><span class="pill red">Action required</span> You need to do something before the trip can go on.</p><div class="notice warn"><b>Not an emergency service</b><br>MediRoute is an uncertified field-test application. It is not connected to public emergency dispatch or hospital systems, and it does not send SMS/WhatsApp alerts. Hospital listings do not provide verified clinical capability, ambulance acceptance or live bed availability. For a real emergency, contact local emergency services.</div></div><div class="card section-gap"><h2>Account session</h2><p class="muted small">Your account and completed journeys are retained on the server. Sign out when finished.</p></div></div></div>
+    </section>
+    <footer class="site-footer"><nav aria-label="Site links"><a href="/">Home</a><a href="/patient/">Patient portal</a><a href="/ambulance/">Ambulance portal</a><a href="/hospital/">Hospital portal</a></nav><p>Maps and routes need an internet connection.</p><p>© <span class="year">2026</span> MediRoute</p></footer>
+  </main>
+  <nav class="mobile-nav" aria-label="Mobile navigation"><button data-page="dashboard" class="active"><span><svg class="icon" aria-hidden="true"><use href="/icons.svg#home"></use></svg></span>Home</button><button data-page="emergency"><span><svg class="icon" aria-hidden="true"><use href="/icons.svg#cross"></use></svg></span>Emergency</button><button data-page="tracking"><span><svg class="icon" aria-hidden="true"><use href="/icons.svg#pin"></use></svg></span>Track</button><button type="button" id="menuBtn" aria-expanded="false" aria-controls="sideMenu"><span><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"></use></svg></span>Menu</button></nav>
+</div>
+<div id="toastArea" class="toast-area" aria-live="polite" aria-atomic="false"></div>
+<div id="modalRoot"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="map-services.js?v=mediroute-integrated" defer></script>
+<script src="/shared-sync.js" defer></script>
+<script src="app.js?v=mediroute-integrated" defer></script>
+</body>
+</html>
