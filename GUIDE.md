@@ -174,14 +174,14 @@ The Quick Tunnel is temporary and has no uptime guarantee. The URL changes when 
 
 ## 8. Permanent hosting (do this after local and Cloudflare field tests)
 
-The included `render.yaml` defines one Node web service and a persistent disk mounted at `/var/data`. This build uses a single-process JSON data store; keep it as one instance and do not scale horizontally. The Blueprint uses a paid persistent-disk-capable Render plan. Review current Render pricing and storage settings before authorising deployment.
+The included `render.yaml` defines one Node web service on Render's free plan. The free plan has no saved disk, so every account and trip is erased when the service restarts or goes to sleep. To keep data, use a paid plan, add a persistent disk mounted at `/var/data` and set `DATA_DIR=/var/data`. This build uses a single-process JSON data store; keep it as one instance and do not scale horizontally. Review current Render pricing before choosing a paid plan.
 
 The later deployment sequence is:
 
 1. Create a **private** GitHub repository.
 2. Push this project folder only after reviewing `git status` and `.gitignore`.
 3. Connect the repository to Render as a Blueprint.
-4. Confirm `DATA_DIR=/var/data`, the persistent disk mount, the `/api/health` health check and a single instance.
+4. Confirm the `/api/health` health check and a single instance. On a paid plan, also confirm `DATA_DIR=/var/data` and the persistent disk mount.
 5. Deploy and test the HTTPS health endpoint and all three portals.
 
 Do not upload an old database file, `.env`, secrets, real patient details or account exports to GitHub. `.gitignore` excludes the runtime JSON store and `.env` files.

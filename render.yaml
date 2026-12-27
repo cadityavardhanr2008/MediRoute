@@ -1,8 +1,10 @@
+# Free plan: no saved disk, so accounts and trips are erased when the service restarts or sleeps.
 services:
   - type: web
     name: mediroute-live
     runtime: node
-    plan: starter
+    plan: free
+    region: singapore
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
@@ -11,9 +13,3 @@ services:
         value: production
       - key: TRUST_PROXY
         value: "1"
-      - key: DATA_DIR
-        value: /var/data
-    disk:
-      name: mediroute-data
-      mountPath: /var/data
-      sizeGB: 1
