@@ -2,9 +2,9 @@
 
 MediRoute connects a patient, an ambulance crew and a hospital on one trip. The patient asks for an ambulance, the nearest free crew gets the call, and the hospital knows who is coming before they arrive.
 
-**Live demo:** https://markers-recorder-golf-duncan.trycloudflare.com
+**Live demo:** https://mediroute-live.onrender.com
 
-The demo runs from my own computer, so it is only up while that computer is on. If the link does not open, run it yourself. It takes two commands.
+The demo is on a free host that goes to sleep after 15 minutes without visitors. The first visit after that takes about a minute to load. Accounts and trips are erased each time it sleeps or restarts, so you may need to sign up again.
 
 > This is a student project. Do not use it in a real emergency. Call your local emergency number. Please use made-up names and numbers in the demo.
 
